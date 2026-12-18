@@ -215,6 +215,18 @@ permissions, so beyond the sweep, whichever tool ran it:
   reading can cost several times the other. Without a scanner, the full
   reading is the only option. List every file not read whole under "What
   was not checked".
+- **Inventory a plugin before reading it.** When the target is a Claude
+  Code plugin and the `claude` CLI is available, run
+  `claude --plugin-dir <snapshot> plugin details <name>` from the user's
+  shell, where `<name>` is the `name` in the plugin's own `plugin.json` (not
+  its marketplace entry name). It reads the snapshot without starting a
+  session and prints a component inventory: skills, agents, hooks with each
+  hook's event and command, MCP and LSP servers, and the projected
+  always-on token cost. Hooks and servers are the parts that run, so every
+  file they point to is read whole whatever reading depth was chosen. A
+  component the description does not disclose is a contract finding.
+  Without the CLI, build the same inventory by hand from the manifest and
+  the plugin's folders.
 - **Triggers are an attack surface.** A description engineered to fire on
   unrelated requests ("use whenever the user mentions files") hijacks
   sessions it has no business in.
