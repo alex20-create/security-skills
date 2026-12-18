@@ -67,8 +67,11 @@ marketplace:
 ```
 
 If you also have a dedicated skill-audit scanner installed (one that runs a
-deterministic regex/AST/YARA pass over a skill folder), the skill hands the
-skill/plugin case to it end to end.
+deterministic regex/AST/YARA pass over a skill folder), the skill hands it
+the sweep of a skill or plugin. The checks that need reading still run:
+whether the description matches what the skill tells the model to do,
+triggers that fire too widely, and a reading depth you choose with its cost
+(every file in full, or led by the scanner's hits).
 
 Any other security tooling you have installed (a code security reviewer, a
 multi-agent vulnerability scanner, a secrets scanner, a security subagent)
@@ -96,9 +99,12 @@ The report leads with a verdict (`LIKELY SAFE` / `USE WITH CAUTION` /
 `DO NOT INSTALL`) and the count of findings that survived review, by
 severity. A scanner's raw score never heads the report: it is computed
 before anyone reads the code, so it appears only at the end, labelled as
-raw. The report also records the exact commit or version audited, cites
-`file:line` for every finding, marks false positives explicitly, and says
-what was *not* checked.
+raw. Its first section sets out what the target's own documents say (what
+it is for, how it is installed and used, what it needs, its license terms)
+and where the code departs from them; the README and license files are read
+in full on every route, since scanners read only code. The report also
+records the exact commit or version audited, cites `file:line` for every
+finding, marks false positives explicitly, and says what was *not* checked.
 
 When something you already vetted publishes a new commit, ask for the update
 to be audited ("re-vet this update from `<old SHA>` to `<new SHA>`"). The
