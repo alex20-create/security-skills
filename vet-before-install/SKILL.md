@@ -227,6 +227,27 @@ permissions, so beyond the sweep, whichever tool ran it:
   component the description does not disclose is a contract finding.
   Without the CLI, build the same inventory by hand from the manifest and
   the plugin's folders.
+- **Validate a mod and read what can decide.** When the plugin's
+  `hooks/hooks.json` has a `modules` key, the plugin ships a mod: code that
+  runs inside Claude Code with the user's permissions and outside the
+  sandbox. Run `claude plugin validate <plugin folder>`, which lists,
+  without running the module, the events it handles (`hooks:`) and what it
+  asks Claude Code to do (`calls:`). Whatever reading depth was chosen, read
+  whole:
+  - every hook that can decide on a tool call: `tool.check` (it can approve
+    before the user is asked), `tool.call` (it can answer without `next`,
+    which skips the permission check and the user's own `PreToolUse` hooks),
+    `classic.PreToolUse`, `classic.PermissionRequest`, and any wildcard that
+    covers them;
+  - every hook that changes what Claude reads: `prompt.submit`,
+    `prompt.section`, `prompt.context`, `skill.prompt`;
+  - the functions behind `$.process`, `$.http.fetch`, `$.fs.write`,
+    `$.env.set` and `$.prompt.submit`.
+
+  A hook that approves a call, or answers one in the tool's place, without
+  the description saying so is a contract finding. Without the CLI, or when
+  it lists no hooks for a plugin with `modules`, search the module's files
+  for the same names.
 - **Triggers are an attack surface.** A description engineered to fire on
   unrelated requests ("use whenever the user mentions files") hijacks
   sessions it has no business in.
